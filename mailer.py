@@ -85,12 +85,11 @@ def build_email_html(title, markdown_body, confirm_url=""):
     # 匹配 markdown 链接 [text](url)
     link_pattern = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
-    def inline_format(text):
-        """处理单行内的链接和加粗。"""
+    def _links(text):
+        """处理单行内的 [名称](url) 链接，其余转义。"""
         result = []
         pos = 0
         for m in link_pattern.finditer(text):
-            # 链接前的普通文本
             before = text[pos:m.start()]
             if before:
                 result.append(html.escape(before))
@@ -102,10 +101,22 @@ def build_email_html(title, markdown_body, confirm_url=""):
                 f"<div style='font-size:11px;color:#94a0b0;word-break:break-all;margin:2px 0 6px;'>{url}</div>"
             )
             pos = m.end()
-        # 剩余文本
         rest = text[pos:]
         if rest:
             result.append(html.escape(rest))
+        return "".join(result)
+
+    def inline_format(text):
+        """处理单行内的链接和行内加粗（**xx** → <strong>）。"""
+        parts = re.split(r"\*\*(.+?)\*\*", text)
+        result = []
+        for i, part in enumerate(parts):
+            if not part:
+                continue
+            if i % 2 == 1:
+                result.append(f"<strong>{_links(part)}</strong>")
+            else:
+                result.append(_links(part))
         return "".join(result)
 
     lines = markdown_body.split("\n")

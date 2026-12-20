@@ -14,6 +14,7 @@ import schedule as sch
 import config
 from resources import get_resources
 from intensity import get_adjusted_task
+from content import get_intro
 from plan_data import TOTAL_DAYS
 
 app = Flask(__name__)
@@ -134,6 +135,11 @@ HTML_TEMPLATE = r"""
     {% if postponed_note %}<span class="tag warn">已顺延 {{ postponed_note }} 次</span>{% endif %}
     <div class="module">{{ module }}</div>
 
+    <div class="section" style="background:#f7f9fc;border-radius:9px;padding:10px 12px;margin-bottom:14px;">
+      <div class="sec-title" style="color:#7c4dcc;"><span class="dot" style="background:#7c4dcc;"></span>📖 内容导读</div>
+      <div class="sec-body" style="white-space:pre-line;font-size:13px;color:#4a5568;">{{ intro }}</div>
+    </div>
+
     <div class="section sec1">
       <div class="sec-title"><span class="dot"></span>今天要学习</div>
       <div class="sec-body">{{ learn }}</div>
@@ -252,6 +258,7 @@ def index():
         date_name=date_name, weekend=weekend,
         slots=slots, total_time=total_time, tip=tip,
         module=task["module"], learn=task["learn"],
+        intro=get_intro(task),
         understand=task["understand"], summary=task["summary"],
         weekly_output=task["weekly_output"], resources=resources,
         confirmed_today=s.get("confirmed", False),

@@ -17,6 +17,7 @@ import state_cloud as st
 import schedule as sch
 from resources import get_resources
 from intensity import get_adjusted_task
+from content import get_intro
 from plan_data import TOTAL_DAYS
 from mailer import send_email, build_email_html
 
@@ -50,6 +51,9 @@ def build_message(state, task, postponed):
     adjusted = get_adjusted_task(task)
 
     lines += [
+        "", "---",
+        "### 📖 内容导读",
+        get_intro(task),
         "", "---",
         f"### 今日任务：{task['module']}（{adjusted['task_type_label']}类）",
         f"**① 学习**：{task['learn']}",
