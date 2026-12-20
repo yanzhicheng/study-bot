@@ -1,0 +1,24 @@
+name: 每日学习推送
+
+on:
+  schedule:
+    - cron: '30 23 * * *'   # UTC 23:30 = 北京时间次日 07:30
+  workflow_dispatch:        # 支持在 GitHub 页面手动触发测试
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 触发每日推送
+        run: |
+          echo "开始触发推送: $(date '+%Y-%m-%d %H:%M:%S')"
+          response=$(curl -s -w "\n%{http_code}" "${{ secrets.SEND_URL }}?token=${{ secrets.SEND_TOKEN }}")
+          status=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | head -n-1)
+          echo "HTTP $status"
+          echo "$body"
+          if [ "$status" != "200" ]; then
+            echo "推送失败"
+            exit 1
+          fi
+          echo "推送成功"
